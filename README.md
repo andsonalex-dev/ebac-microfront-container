@@ -1,40 +1,56 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# container — Microfrontend (Host)
 
-## Getting Started
+Aplicação host que orquestra e consome os microfrontends `cardapio` e `pedido` via **Module Federation**.
 
-First, run the development server:
+## Stack
+
+| Pacote | Versão |
+|---|---|
+| Next.js | 14.2.5 |
+| React | 18 |
+| @module-federation/nextjs-mf | 8.8.65 |
+| webpack | 5.90.0 |
+| enhanced-resolve | 5.15.0 |
+
+## Module Federation
+
+- **Nome:** `container`
+- **Consome (remotes):**
+
+| Remote | URL |
+|---|---|
+| `cardapio` | `http://localhost:3001/_next/static/chunks/remoteEntry.js` |
+| `pedido` | `http://localhost:3002/_next/static/chunks/remoteEntry.js` |
+
+## Como rodar isoladamente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse: [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+> A variável `NEXT_PRIVATE_LOCAL_WEBPACK=true` já está configurada no script `dev` do `package.json`.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+## Como rodar integrado (todos os microfrontends)
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Abra três terminais e rode cada app na ordem abaixo:
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+# Terminal 1 — remote cardapio (porta 3001)
+cd cardapio && npm run dev
 
-## Learn More
+# Terminal 2 — remote pedido (porta 3002)
+cd pedido && npm run dev
 
-To learn more about Next.js, take a look at the following resources:
+# Terminal 3 — host container (porta 3000)
+cd container && npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> O host só consegue carregar os remotes se `cardapio` e `pedido` já estiverem rodando.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Notas de compatibilidade
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `webpack` fixado em `5.90.0` e `enhanced-resolve` em `5.15.0` para evitar o erro `_resolveContext_stack.delete is not a function`.
+- `styled-jsx` listado diretamente como dependência porque o plugin do nextjs-mf resolve `styled-jsx/package.json` a partir da raiz da aplicação.
